@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>✨ StresSense | AI Fuzzy Mamdani ✨</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: radial-gradient(circle at 10% 20%, #020617, #00010c);
+      color: #eef5ff;
+      padding: 1.5rem;
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* animated gradient blobs */
+    .blob-bg {
+      position: fixed;
+      width: 60vw;
+      height: 60vw;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.25), transparent 70%);
+      border-radius: 50%;
+      filter: blur(70px);
+      animation: floatBlob 18s infinite alternate ease-in-out;
+      z-index: -2;
+      pointer-events: none;
+    }
+
+    .blob-1 { top: -20%; left: -10%; background: radial-gradient(circle, #3b82f6, #c084fc); opacity: 0.35; }
+    .blob-2 { bottom: -15%; right: -5%; width: 55vw; height: 55vw; background: radial-gradient(circle, #f472b6, #f59e0b); animation-duration: 24s; opacity: 0.3; }
+    .blob-3 { top: 30%; left: 40%; width: 40vw; height: 40vw; background: radial-gradient(circle, #22d3ee, #a855f7); animation-duration: 20s; opacity: 0.2; }
+
+    @keyframes floatBlob {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(5%, 8%) scale(1.2); }
+    }
+
+    .app-wrapper {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* glassmorphic cards with glow */
+    .glass-card {
+      background: rgba(10, 18, 32, 0.65);
+      backdrop-filter: blur(12px);
+      border-radius: 2rem;
+      border: 1px solid rgba(0, 200, 255, 0.25);
+      box-shadow: 0 25px 40px -18px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      transition: all 0.35s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+    }
+
+    .glass-card:hover {
+      border-color: rgba(0, 230, 250, 0.7);
+      box-shadow: 0 30px 50px -18px rgba(0, 180, 255, 0.4);
+      transform: translateY(-3px);
+    }
+
+    /* HERO section */
+    .hero-flex {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2rem;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .hero-textual {
+      flex: 1.2;
+    }
+
+    .rainbow-chip {
+      background: linear-gradient(95deg, #ffb347, #ff6b6b, #4facfe);
+      display: inline-block;
+      padding: 0.3rem 1.2rem;
+      border-radius: 40px;
+      font-weight: 700;
+      font-size: 0.8rem;
+      letter-spacing: 1px;
+      margin-bottom: 1rem;
+      background-size: 200% auto;
+      animation: shimmerMove 4s linear infinite;
+      border: none;
+    }
+
+    @keyframes shimmerMove {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 200% 50%; }
+    }
+
+    .hero-textual h1 {
+      font-size: clamp(2.2rem, 5vw, 3.8rem);
+      font-weight: 800;
+      background: linear-gradient(135deg, #fff, #a5f3fc, #d9b4ff);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      letter-spacing: -0.02em;
+      margin-bottom: 1rem;
+      animation: fadeSlideUp 0.8s ease;
+    }
+
+    .hero-stats {
+      flex: 0.9;
+      background: linear-gradient(145deg, rgba(25, 35, 60, 0.85), rgba(8, 12, 28, 0.9));
+      padding: 1.5rem;
+      border-radius: 2rem;
+      border-left: 4px solid #f97316;
+      animation: borderPulse 3s infinite;
+    }
+
+    @keyframes borderPulse {
+      0% { border-left-color: #f97316; box-shadow: 0 0 0 0 rgba(249,115,22,0.2);}
+      50% { border-left-color: #38bdf8; box-shadow: 0 0 12px 2px rgba(56,189,248,0.4);}
+      100% { border-left-color: #f97316; }
+    }
+
+    /* SLIDER & INPUT modern */
+    .slider-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.5rem;
+      margin-top: 1rem;
+    }
+
+    .input-unit {
+      background: rgba(0, 0, 0, 0.35);
+      padding: 1rem 1.2rem;
+      border-radius: 1.5rem;
+      transition: 0.2s;
+    }
+
+    .input-unit label {
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 6px;
+      -webkit-appearance: none;
+      background: linear-gradient(90deg, #38bdf8, #f97316, #c084fc);
+      border-radius: 5px;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 20px;
+      height: 20px;
+      background: white;
+      border-radius: 50%;
+      border: 2px solid cyan;
+      box-shadow: 0 0 12px cyan;
+      cursor: pointer;
+      transition: 0.1s;
+    }
+
+    .btn-glow {
+      background: linear-gradient(115deg, #3b82f6, #a855f7, #ec4899);
+      background-size: 200% auto;
+      border: none;
+      padding: 0.8rem 1.8rem;
+      border-radius: 3rem;
+      font-weight: bold;
+      color: white;
+      transition: all 0.3s;
+      animation: gradientFlow 3s ease infinite;
+      cursor: pointer;
+    }
+
+    @keyframes gradientFlow {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 200% 50%; }
+    }
+
+    .btn-glow:hover {
+      transform: scale(1.02);
+      box-shadow: 0 8px 25px rgba(168, 85, 247, 0.6);
+    }
+
+    /* result dashboard */
+    .result-grid-dynamic {
+      display: grid;
+      grid-template-columns: 1fr 1.1fr;
+      gap: 1.8rem;
+    }
+
+    .stress-gauge {
+      background: radial-gradient(ellipse at 30% 40%, #0a1022, #030613);
+      border-radius: 2rem;
+      padding: 1.6rem;
+      transition: all 0.2s;
+    }
+
+    .canvas-ring {
+      position: relative;
+      width: 180px;
+      height: 180px;
+      margin: 0 auto;
+    }
+
+    .ring-bg {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: conic-gradient(from 0deg, #00e0ff 0deg, #242c48 0deg);
+      transition: background 0.5s ease;
+    }
+
+    .inner-text {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+    }
+
+    .score-number {
+      font-size: 2.5rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #f0f9ff, #bae6fd);
+      background-clip: text;
+      color: transparent;
+    }
+
+    .badge-hologram {
+      display: inline-block;
+      padding: 0.4rem 1.2rem;
+      border-radius: 40px;
+      font-weight: 700;
+      animation: subtlePulse 1.8s infinite;
+    }
+
+    @keyframes subtlePulse {
+      0% { opacity: 0.8; transform: scale(1);}
+      100% { opacity: 1; transform: scale(1.02);}
+    }
+
+    .low { background: #0f4c3f; box-shadow: 0 0 12px #2ecc71; color: #c8f0e6; }
+    .medium { background: #7e5e2c; box-shadow: 0 0 12px #f39c12; color: #fff0c0; }
+    .high { background: #a1222a; box-shadow: 0 0 12px #e74c3c; color: #ffe0e0; }
+
+    .agg-bar-wrapper {
+      display: flex;
+      gap: 4px;
+      height: 12px;
+      margin: 1rem 0;
+      border-radius: 20px;
+      overflow: hidden;
+    }
+    .agg-segment {
+      transition: width 0.5s cubic-bezier(0.2, 0.9, 0.4, 1.2);
+    }
+
+    /* tabel animasi */
+    .table-wrapper {
+      overflow-x: auto;
+      border-radius: 1.5rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th {
+      text-align: left;
+      padding: 1rem;
+      background: rgba(59, 130, 246, 0.2);
+      font-weight: 600;
+    }
+
+    td {
+      padding: 0.9rem 1rem;
+      border-bottom: 1px solid rgba(100, 150, 250, 0.2);
+    }
+
+    .action-btn {
+      background: none;
+      border: none;
+      padding: 5px 14px;
+      border-radius: 30px;
+      font-weight: 600;
+      margin: 0 4px;
+      transition: 0.2s;
+    }
+
+    .edit-action { background: #2b3d6e; color: white; }
+    .delete-action { background: #a13e4b; color: white; }
+    .action-btn:hover { transform: translateY(-2px); filter: brightness(1.1); }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(18px);}
+      to { opacity: 1; transform: translateY(0);}
+    }
+
+    .floating-icon {
+      animation: floatIcon 3s infinite ease;
+    }
+    @keyframes floatIcon {
+      0%,100%{ transform: translateY(0px);}
+      50%{ transform: translateY(-6px);}
+    }
+
+    @media (max-width: 780px) {
+      .result-grid-dynamic { grid-template-columns: 1fr; }
+      body { padding: 1rem; }
+    }
+  </style>
+</head>
+<body>
+<div class="blob-bg blob-1"></div>
+<div class="blob-bg blob-2"></div>
+<div class="blob-bg blob-3"></div>
+
+<div class="app-wrapper">
+  <!-- Hero -->
+  <div class="hero-flex">
+    <div class="hero-textual">
+      <div class="rainbow-chip">⚡ FUZZY MAMDANI · AI EMOSI ⚡</div>
+      <h1>analisis stres <br>mahasiswa <span style="color:#facc15;">cerdas & realtime</span></h1>
+      <p style="font-size:1.05rem; opacity:0.9;">Gabungan jam tidur, beban tugas, konsentrasi → defuzzifikasi centroid dengan 11 aturan fuzzy. Visualisasi warna & animasi dinamis.</p>
+    </div>
+    <div class="hero-stats">
+      <div style="display: flex; gap: 12px; align-items: center;">
+        <span class="floating-icon" style="font-size:2rem;">🧠</span>
+        <div><strong style="font-size:1.2rem;">Metode Mamdani</strong><br><span style="font-size:0.8rem;">inferensi → agregasi → centroid</span></div>
+      </div>
+      <hr style="margin:15px 0; border-color:#ffffff30;">
+      <div class="marquee" style="font-size:0.85rem;">✨ riwayat tersimpan di lokal · edit atau hapus kapan saja ✨</div>
+    </div>
+  </div>
+
+  <!-- form panel interaktif -->
+  <div class="glass-card" style="padding: 1.8rem;">
+    <h3 style="display: flex; gap:10px;">📝 <span>Input Data Mahasiswa</span> <span style="font-size:0.8rem; background:#1e2b3c; padding:0 10px; border-radius:30px;">live fuzzy preview</span></h3>
+    <div class="slider-grid">
+      <div class="input-unit"><label>👤 Nama <span style="color:#94a3b8;">(required)</span></label><input type="text" id="studentName" placeholder="cth: Kayla Maharani" style="width:100%; background:#010614; border:1px solid #2c4b7a; border-radius: 2rem; padding: 0.7rem 1rem; color:white;"></div>
+      <div class="input-unit"><label>😴 Jam Tidur <span id="jamTidurValue" style="background:#00000055; padding:2px 12px; border-radius: 40px;">8 jam</span></label><input type="range" id="jamTidur" min="0" max="24" step="0.5" value="8"></div>
+      <div class="input-unit"><label>📚 Beban Tugas <span id="bebanTugasValue" style="background:#00000055; padding:2px 12px; border-radius: 40px;">10</span></label><input type="range" id="bebanTugas" min="0" max="20" step="1" value="10"></div>
+      <div class="input-unit"><label>🎯 Konsentrasi % <span id="konsentrasiValue" style="background:#00000055; padding:2px 12px; border-radius: 40px;">60%</span></label><input type="range" id="konsentrasi" min="0" max="100" step="1" value="60"></div>
+    </div>
+    <div style="display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 1.5rem;">
+      <button id="saveRecordBtn" class="btn-glow">✨ Simpan / Perbarui</button>
+      <button id="resetFormBtn" style="background:#2d374e; border:none; padding:0.8rem 1.5rem; border-radius: 3rem; font-weight:600; color:white; cursor:pointer;">⟳ Reset Form</button>
+      <button id="downloadCsvBtn" style="background:#1f3a4b; border:none; padding:0.8rem 1.5rem; border-radius: 3rem; font-weight:600; cursor:pointer;">📎 Unduh Excel</button>
+    </div>
+  </div>
+
+  <!-- HASIL ANALISIS ELEGAN -->
+  <div class="result-grid-dynamic">
+    <div class="stress-gauge">
+      <h3>🎯 Tingkat Stres <span style="font-size:0.8rem;">(skor 0-100)</span></h3>
+      <div style="display: flex; justify-content: center; margin: 1rem 0;">
+        <div class="canvas-ring">
+          <div id="circleConic" class="ring-bg" style="background: conic-gradient(from 0deg, #38bdf8 0deg, #2a365a 0deg);"></div>
+          <div class="inner-text">
+            <div class="score-number" id="crispScore">--</div>
+            <div style="font-size: 0.7rem;">stres score</div>
+          </div>
+        </div>
+      </div>
+      <div id="badgeArea" style="text-align: center; margin-bottom: 0.7rem;"></div>
+      <div id="adviceMsg" style="background: #0b1022; border-radius: 1.2rem; padding: 0.8rem; font-size: 0.85rem; border-left: 4px solid #f97316;">
+        💡 Simpan data terlebih dahulu
+      </div>
+    </div>
+    <div class="stress-gauge">
+      <h3>⚙️ Inferensi Fuzzy Mamdani</h3>
+      <div id="inferenceBox" style="font-size: 0.85rem; margin-bottom: 1rem;">—— belum ada analisis ——</div>
+      <div class="agg-bar-wrapper" id="aggBarParent">
+        <div id="segLow" class="agg-segment" style="background:#22c55e; width:0%;"></div>
+        <div id="segMed" class="agg-segment" style="background:#facc15; width:0%;"></div>
+        <div id="segHigh" class="agg-segment" style="background:#ef4444; width:0%;"></div>
+      </div>
+      <div style="display: flex; justify-content: space-between; font-size:0.7rem;"><span>Rendah</span><span>Sedang</span><span>Tinggi</span></div>
+      <div style="margin-top: 16px; background:#0a0e1c; border-radius: 1rem; padding: 10px;" id="ruleStats">
+        🔍 11 aturan dieksekusi · centroid defuzzifikasi
+      </div>
+    </div>
+  </div>
+
+  <!-- TABLE RIWAYAT -->
+  <div class="glass-card" style="padding: 1.5rem;">
+    <div style="display:flex; justify-content: space-between; align-items: center; flex-wrap: wrap;">
+      <h3>📋 Riwayat Mahasiswa <span style="font-size:0.8rem;">(CRUD + localStorage)</span></h3>
+      <button id="deleteAllBtn" style="background:#a11f2f80; border:1px solid #ff7b7b; padding:0.5rem 1.2rem; border-radius: 2rem; color:white;">🗑 Hapus Semua</button>
+    </div>
+    <div class="table-wrapper">
+      <table>
+        <thead><tr><th>Nama</th><th>Tidur</th><th>Beban</th><th>Konsentrasi</th><th>Stres</th><th>Aksi</th></tr></thead>
+        <tbody id="recordTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ------------------- FUZZY LOGIC ------------------
+  const trapezoid = (x, a, b, c, d) => (x <= a || x >= d ? 0 : (x >= b && x <= c ? 1 : (x > a && x < b ? (x - a) / (b - a) : (x > c && x < d ? (d - x) / (d - c) : 0))));
+  const triangle = (x, a, b, c) => (x <= a || x >= c ? 0 : (x === b ? 1 : (x > a && x < b ? (x - a) / (b - a) : (c - x) / (c - b))));
+  const outRendah = (x) => trapezoid(x, 0, 0, 30, 45);
+  const outSedang = (x) => triangle(x, 30, 50, 70);
+  const outTinggi = (x) => trapezoid(x, 55, 70, 100, 100);
+  const interpret = (crisp) => crisp <= 35 ? "Rendah" : crisp <= 65 ? "Sedang" : "Tinggi";
+
+  function computeStress(jam, beban, konsen) {
+    const tidur = {
+      sedikit: trapezoid(jam, 0, 0, 3.5, 6),
+      cukup: triangle(jam, 5, 8, 11),
+      banyak: trapezoid(jam, 9, 12, 24, 24)
+    };
+    const bebanF = {
+      ringan: trapezoid(beban, 0, 0, 4, 8),
+      sedang: triangle(beban, 5, 10, 15),
+      berat: trapezoid(beban, 12, 16, 20, 20)
+    };
+    const konsenF = {
+      rendah: trapezoid(konsen, 0, 0, 30, 55),
+      sedang: triangle(konsen, 40, 60, 80),
+      tinggi: trapezoid(konsen, 70, 85, 100, 100)
+    };
+    const rules = [
+      { act: Math.min(tidur.sedikit, bebanF.berat, konsenF.rendah), out: "Tinggi" },
+      { act: Math.min(tidur.sedikit, bebanF.sedang, konsenF.rendah), out: "Tinggi" },
+      { act: Math.min(tidur.sedikit, bebanF.berat, konsenF.sedang), out: "Tinggi" },
+      { act: Math.min(tidur.cukup, bebanF.berat, konsenF.rendah), out: "Tinggi" },
+      { act: Math.min(tidur.cukup, bebanF.sedang, konsenF.rendah), out: "Tinggi" },
+      { act: Math.min(tidur.cukup, bebanF.sedang, konsenF.tinggi), out: "Sedang" },
+      { act: Math.min(tidur.banyak, bebanF.ringan, konsenF.tinggi), out: "Rendah" },
+      { act: Math.min(tidur.banyak, bebanF.sedang, konsenF.sedang), out: "Rendah" },
+      { act: Math.min(tidur.banyak, bebanF.ringan, konsenF.sedang), out: "Rendah" },
+      { act: Math.min(tidur.sedikit, bebanF.ringan, konsenF.tinggi), out: "Sedang" },
+      { act: Math.min(tidur.cukup, bebanF.ringan, konsenF.rendah), out: "Sedang" }
+    ];
+    let agg = { Rendah:0, Sedang:0, Tinggi:0 };
+    rules.forEach(r => { agg[r.out] = Math.max(agg[r.out], r.act); });
+    let num=0, den=0;
+    for(let x=0; x<=100; x+=0.5){
+      let deg = Math.max(Math.min(agg.Rendah, outRendah(x)), Math.min(agg.Sedang, outSedang(x)), Math.min(agg.Tinggi, outTinggi(x)));
+      num += x*deg;
+      den += deg;
+    }
+    const crisp = den===0?0:num/den;
+    const cat = interpret(crisp);
+    return { crisp, category:cat, activation:agg };
+  }
+
+  // STORAGE & DOM
+  const STORAGE_KEY="stressMamdaniRecords";
+  let records = [];
+  let editingId = null;
+
+  const studentNameEl=document.getElementById("studentName");
+  const jamTidurEl=document.getElementById("jamTidur");
+  const bebanTugasEl=document.getElementById("bebanTugas");
+  const konsentrasiEl=document.getElementById("konsentrasi");
+  const jamTidurVal=document.getElementById("jamTidurValue");
+  const bebanTugasVal=document.getElementById("bebanTugasValue");
+  const konsentrasiVal=document.getElementById("konsentrasiValue");
+  const saveBtn=document.getElementById("saveRecordBtn");
+  const resetBtn=document.getElementById("resetFormBtn");
+  const downloadBtn=document.getElementById("downloadCsvBtn");
+  const deleteAllBtn=document.getElementById("deleteAllBtn");
+  const recordTableBody=document.getElementById("recordTableBody");
+  const crispScoreSpan=document.getElementById("crispScore");
+  const badgeArea=document.getElementById("badgeArea");
+  const adviceMsg=document.getElementById("adviceMsg");
+  const inferenceBox=document.getElementById("inferenceBox");
+  const circleConic=document.getElementById("circleConic");
+  const segLow=document.getElementById("segLow");
+  const segMed=document.getElementById("segMed");
+  const segHigh=document.getElementById("segHigh");
+
+  function updateSliders() { jamTidurVal.innerText=jamTidurEl.value+" jam"; bebanTugasVal.innerText=bebanTugasEl.value; konsentrasiVal.innerText=konsentrasiEl.value+"%"; }
+
+  function renderUIFromResult(result, name){
+    crispScoreSpan.innerText=result.crisp.toFixed(1);
+    let badgeClass="", badgeTxt=result.category;
+    if(result.category==="Rendah") badgeClass="low";
+    else if(result.category==="Sedang") badgeClass="medium";
+    else badgeClass="high";
+    badgeArea.innerHTML=`<span class="badge-hologram ${badgeClass}" style="font-size:1rem;">🧘 ${badgeTxt}</span>`;
+    let advice="";
+    if(result.category==="Rendah") advice="✅ Stres rendah: produktivitas stabil, pertahankan pola tidur!";
+    else if(result.category==="Sedang") advice="⚠️ Stres sedang: coba meditasi singkat & atur ulang prioritas.";
+    else advice="🔥 Stres tinggi: konsultasi dengan teman atau kurangi beban sementara.";
+    adviceMsg.innerHTML=`💬 <strong>${name}</strong> · ${advice}`;
+    inferenceBox.innerHTML=`Aktivasi Fuzzy: Rendah ${(result.activation.Rendah*100).toFixed(0)}% | Sedang ${(result.activation.Sedang*100).toFixed(0)}% | Tinggi ${(result.activation.Tinggi*100).toFixed(0)}%<br>Defuzzifikasi centroid = ${result.crisp.toFixed(2)} → ${result.category}`;
+    segLow.style.width=`${result.activation.Rendah*100}%`;
+    segMed.style.width=`${result.activation.Sedang*100}%`;
+    segHigh.style.width=`${result.activation.Tinggi*100}%`;
+    const deg = (result.crisp/100)*360;
+    circleConic.style.background = `conic-gradient(from 0deg, #00e5ff ${deg}deg, #2a3c6e ${deg}deg)`;
+  }
+
+  function saveToStorage(){ localStorage.setItem(STORAGE_KEY,JSON.stringify(records)); }
+  function loadFromStorage(){ const saved=localStorage.getItem(STORAGE_KEY); records=saved?JSON.parse(saved):[]; }
+
+  function renderTable(){
+    recordTableBody.innerHTML="";
+    if(records.length===0){ recordTableBody.innerHTML="<tr><td colspan='6' style='text-align:center'>✨ Belum ada data, simpan mahasiswa pertama ✨</td></tr>"; return; }
+    records.forEach(rec=>{
+      const row=document.createElement("tr");
+      row.innerHTML=`
+        <td>${escapeHtml(rec.name)}</td><td>${rec.jam} jam</td><td>${rec.beban}</td><td>${rec.konsen}%</td>
+        <td><span class="badge-hologram ${rec.result.category==='Rendah'?'low':(rec.result.category==='Sedang'?'medium':'high')}" style="font-size:0.7rem;">${rec.result.category}</span></td>
+        <td><button class="action-btn edit-action" data-id="${rec.id}">Edit</button> <button class="action-btn delete-action" data-id="${rec.id}">Hapus</button></td>
+      `;
+      recordTableBody.appendChild(row);
+    });
+    document.querySelectorAll(".edit-action").forEach(btn=>btn.addEventListener("click",e=>{ const id=btn.getAttribute("data-id"); editById(id); }));
+    document.querySelectorAll(".delete-action").forEach(btn=>btn.addEventListener("click",e=>{ const id=btn.getAttribute("data-id"); deleteById(id); }));
+  }
+  function escapeHtml(str){ return str.replace(/[&<>]/g, function(m){return m==='&'?'&amp;':m==='<'?'&lt;':'&gt;';});}
+  function editById(id){
+    const rec=records.find(r=>r.id===id);
+    if(rec){
+      editingId=id;
+      studentNameEl.value=rec.name;
+      jamTidurEl.value=rec.jam;
+      bebanTugasEl.value=rec.beban;
+      konsentrasiEl.value=rec.konsen;
+      updateSliders();
+      const result=computeStress(rec.jam, rec.beban, rec.konsen);
+      renderUIFromResult(result, rec.name);
+      saveBtn.textContent="✏️ Perbarui Rekor";
+    }
+  }
+  function deleteById(id){
+    if(confirm("Hapus data ini?")){
+      records=records.filter(r=>r.id!==id);
+      saveToStorage(); renderTable();
+      if(editingId===id){ clearFullForm(false); }
+    }
+  }
+  function clearFullForm(keepResult=false){
+    editingId=null;
+    studentNameEl.value="";
+    jamTidurEl.value=8;
+    bebanTugasEl.value=10;
+    konsentrasiEl.value=60;
+    updateSliders();
+    saveBtn.textContent="✨ Simpan Rekor";
+    if(!keepResult){
+      crispScoreSpan.innerText="--";
+      badgeArea.innerHTML="<span>⏳ Belum analisis</span>";
+      adviceMsg.innerHTML="💡 Simpan data untuk melihat hasil stres.";
+      inferenceBox.innerHTML="—— belum ada inferensi ——";
+      segLow.style.width="0%"; segMed.style.width="0%"; segHigh.style.width="0%";
+      circleConic.style.background="conic-gradient(from 0deg, #4b5563 0deg, #1f2937 360deg)";
+    }
+  }
+  function handleSubmit(){
+    const name=studentNameEl.value.trim();
+    if(!name){ alert("Nama mahasiswa wajib diisi"); return; }
+    const jam=parseFloat(jamTidurEl.value), beban=parseInt(bebanTugasEl.value), konsen=parseInt(konsentrasiEl.value);
+    const result=computeStress(jam,beban,konsen);
+    const record={ id:editingId || Date.now().toString(), name, jam, beban, konsen, result, updatedAt:new Date().toISOString() };
+    if(editingId) records=records.map(r=>r.id===editingId?record:r);
+    else records.push(record);
+    saveToStorage(); renderTable(); renderUIFromResult(result,name);
+    editingId=null; saveBtn.textContent="✨ Simpan Rekor";
+  }
+  function downloadHistory(){
+    if(records.length===0){ alert("Tidak ada data"); return; }
+    let xml=`<?xml version="1.0"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"><Worksheet ss:Name="Stres"><Table><Row>${["Nama","Jam Tidur","Beban","Konsentrasi","Skor Stres","Kategori"].map(c=>`<Cell><Data ss:Type="String">${c}</Data></Cell>`).join('')}</Row>`;
+    records.forEach(r=>{xml+=`<Row>${[r.name,r.jam,r.beban,r.konsen,r.result.crisp.toFixed(1),r.result.category].map(c=>`<Cell><Data ss:Type="String">${String(c).replace(/&/g,'&amp;')}</Data></Cell>`).join('')}</Row>`;});
+    xml+=`</Table></Worksheet></Workbook>`;
+    const blob=new Blob([xml],{type:"application/vnd.ms-excel"}); const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="stres_fuzzy.xls"; a.click(); URL.revokeObjectURL(a.href);
+  }
+  function deleteAll(){ if(confirm("Hapus SEMUA riwayat?")){ records=[]; saveToStorage(); renderTable(); clearFullForm(false); } }
+
+  jamTidurEl.addEventListener("input",updateSliders);
+  bebanTugasEl.addEventListener("input",updateSliders);
+  konsentrasiEl.addEventListener("input",updateSliders);
+  saveBtn.addEventListener("click",handleSubmit);
+  resetBtn.addEventListener("click",()=>clearFullForm(false));
+  downloadBtn.addEventListener("click",downloadHistory);
+  deleteAllBtn.addEventListener("click",deleteAll);
+  loadFromStorage(); renderTable(); updateSliders(); clearFullForm(false);
+</script>
+</body>
+</html>
